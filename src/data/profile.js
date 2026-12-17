@@ -1,5 +1,5 @@
 export const profile = {
-  name: "Mukesh Kumar",
+  name: "Mukesh Rajput",
   initials: "MK",
   availability: "Available for Remote Contracts • 10–20 hrs/week",
   headline: "Full-Stack Developer & API Architect",
