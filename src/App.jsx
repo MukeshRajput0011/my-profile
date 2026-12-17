@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
-import profilePhoto from "./assets/profile.jpg";
 import { profile } from "./data/profile";
 import viteLogo from './assets/vite.svg'
 import './App.css'
@@ -99,7 +98,7 @@ export default function App() {
                 <div className="portrait-fallback">{profile.initials}</div>
               ) : (
                 <img
-                  src={profilePhoto}
+                  src="/profile.jpg"
                   alt={`${profile.name} portrait`}
                   className="portrait"
                   onError={() => setPhotoFailed(true)}
