@@ -9,27 +9,57 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [photoFailed, setPhotoFailed] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+
   const [formState, setFormState] = useState({
     sender: "",
+    sender_email: '',
     topic: "Full-Stack Web App / MVP",
     message: "",
   });
+
+  const handleInquirySubmit = async (e) => {
+  e.preventDefault();
+  setSending(true);
+
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender_name: formState.sender,
+        sender_email: formState.sender_email,
+        subject: formState.topic,
+        message: formState.message
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      alert('Message sent! I will reply to your email soon.');
+      setFormState({
+        sender: '',
+        sender_email: '',
+        topic: 'Full-Stack Web App / MVP',
+        message: ''
+      });
+      setModalOpen(false);
+    } else {
+      alert('Error: ' + (result.error || 'Could not send message'));
+    }
+  } catch (err) {
+    alert('Network error. Please try again.');
+  } finally {
+    setSending(false);
+  }
+};
 
   const categories = ["All", ...profile.skillGroups.map((g) => g.category)];
   const visibleGroups =
     selectedCategory === "All"
       ? profile.skillGroups
       : profile.skillGroups.filter((g) => g.category === selectedCategory);
-
-  function handleInquirySubmit(event) {
-    event.preventDefault();
-    const subject = encodeURIComponent(
-      `[Portfolio Inquiry] ${formState.topic} — ${formState.sender}`
-    );
-    const body = encodeURIComponent(formState.message);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setModalOpen(false);
-  }
 
   return (
     <div className="site">
@@ -260,82 +290,96 @@ export default function App() {
       </footer>
 
       {modalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="inquiry-title"
+  <div
+    className="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inquiry-title"
+    onClick={() => setModalOpen(false)}
+  >
+    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="card-top">
+        <h2 id="inquiry-title">Start a Conversation</h2>
+        <button
+          type="button"
+          className="close-btn"
+          aria-label="Close contact dialog"
           onClick={() => setModalOpen(false)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="card-top">
-              <h2 id="inquiry-title">Start a Conversation</h2>
-              <button
-                type="button"
-                className="close-btn"
-                aria-label="Close contact dialog"
-                onClick={() => setModalOpen(false)}
-              >
-                ×
-              </button>
-            </div>
-            <form onSubmit={handleInquirySubmit} className="inquiry-form">
-              <label>
-                Your Name
-                <input
-                  type="text"
-                  required
-                  value={formState.sender}
-                  onChange={(e) =>
-                    setFormState({ ...formState, sender: e.target.value })
-                  }
-                  placeholder="Enter your name"
-                />
-              </label>
+          ×
+        </button>
+      </div>
+      <form onSubmit={handleInquirySubmit} className="inquiry-form">
+        <label>
+          Your Name
+          <input
+            type="text"
+            required
+            value={formState.sender}
+            onChange={(e) =>
+              setFormState({ ...formState, sender: e.target.value })
+            }
+            placeholder="Enter your name"
+          />
+        </label>
 
-              <label>
-                Engagement Type
-                <select
-                  value={formState.topic}
-                  onChange={(e) =>
-                    setFormState({ ...formState, topic: e.target.value })
-                  }
-                >
-                  <option value="Full-Stack Web App / MVP">
-                    Full-Stack Web App / MVP
-                  </option>
-                  <option value="RESTful API Design & Integration">
-                    RESTful API Design &amp; Integration
-                  </option>
-                  <option value="Python Automation & AI Workflows">
-                    Python Automation &amp; AI Workflows
-                  </option>
-                  <option value="Code Review & Technical Mentoring">
-                    Code Review &amp; Technical Mentoring
-                  </option>
-                </select>
-              </label>
+        <label>
+          Your Email
+          <input
+            type="email"
+            required
+            value={formState.sender_email || ''}
+            onChange={(e) =>
+              setFormState({ ...formState, sender_email: e.target.value })
+            }
+            placeholder="Enter your email"
+          />
+        </label>
 
-              <label>
-                Project Details
-                <textarea
-                  rows={4}
-                  required
-                  value={formState.message}
-                  onChange={(e) =>
-                    setFormState({ ...formState, message: e.target.value })
-                  }
-                  placeholder="Share your timeline, goals, and tech stack"
-                />
-              </label>
+        <label>
+          Engagement Type
+          <select
+            value={formState.topic}
+            onChange={(e) =>
+              setFormState({ ...formState, topic: e.target.value })
+            }
+          >
+            <option value="Full-Stack Web App / MVP">
+              Full-Stack Web App / MVP
+            </option>
+            <option value="RESTful API Design & Integration">
+              RESTful API Design &amp; Integration
+            </option>
+            <option value="Python Automation & AI Workflows">
+              Python Automation &amp; AI Workflows
+            </option>
+            <option value="Code Review & Technical Mentoring">
+              Code Review &amp; Technical Mentoring
+            </option>
+          </select>
+        </label>
 
-              <button type="submit" className="btn btn-primary">
-                Compose Email
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+        <label>
+          Project Details
+          <textarea
+            rows={4}
+            required
+            value={formState.message}
+            onChange={(e) =>
+              setFormState({ ...formState, message: e.target.value })
+            }
+            placeholder="Share your timeline, goals, and tech stack"
+          />
+        </label>
+
+        <button type="submit" className="btn btn-primary" disabled={sending}>
+          {sending ? 'Sending...' : 'Send Message'}
+        </button>
+      </form>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

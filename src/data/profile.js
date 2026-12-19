@@ -3,7 +3,7 @@ export const profile = {
   initials: "MR",
   availability: "Available for Remote Contracts • 10–20 hrs/week",
   headline: "Full-Stack Developer & API Architect",
-  stackLine: ".NET Core • MERN Stack • REST APIs • Python",
+  stackLine: ".NET Core • MERN Stack • REST APIs",
   location: "Dehradun, Uttarakhand, India (Global Remote)",
   email: "socse.mukesh@dbuu.ac.in",
   phone: "+91-9756614554",
